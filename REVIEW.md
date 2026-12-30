@@ -36,4 +36,27 @@
 11. **電腦版的結果用表格太像後台**：可以改成跟手機一樣的卡片，排成 2～3 欄的格狀。類別篩選可以改成一排可以點的標籤(`el-check-tag`)，比下拉選單直覺。
 12. **說明文字太多**：搜尋區塊有 3 條說明，可以只留「今日剩餘 X 次」，其他收進 `el-tooltip` 或「ⓘ」圖示裡。
 
-建議先做第 8、9、10 點，改動不大，但視覺上的差別最明顯。
+## SEO 與分享
+
+大部分功能要登入才看得到，搜尋引擎能收錄的其實只有首頁的歡迎畫面和隱私權政策頁，所以重點是讓這兩頁被找到，並且讓網址貼到 LINE 或 FB 時有好看的預覽。
+
+13. **在 `index.html` 補上 meta 標籤**：目前只有 `<title>食物挑選器</title>`。LINE、FB 抓預覽時不會執行 JavaScript，所以這些標籤要直接寫在 `index.html` 裡：
+    ```html
+    <meta name="description" content="不知道今天吃什麼?用目前位置搜尋附近餐廳,篩選類別和價位後隨機幫你抽一間。" />
+    <meta property="og:title" content="食物挑選器|今天吃什麼?" />
+    <meta property="og:description" content="搜尋附近餐廳,隨機幫你決定今天吃什麼。" />
+    <meta property="og:image" content="https://<網址>/og-image.png" />
+    <meta property="og:url" content="https://<網址>/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f97316" />
+    <link rel="canonical" href="https://<網址>/" />
+    ```
+    `og-image.png` 建議做成 1200×630，放在 `public/`。
+14. **每一頁有自己的標題**：在 router 的路由加上 `meta: { title: '隱私權政策' }`，再用 `router.afterEach` 設定 `document.title`。這樣分頁和搜尋結果上會顯示「隱私權政策|食物挑選器」。
+15. **補上 `robots.txt` 和 `sitemap.xml`**：放在 `frontend/public/`。sitemap 只要列出 `/` 和 `/privacy`。上線後到 Google Search Console 提交 sitemap，就能看到收錄狀況。
+16. **找不到的網址要顯示 404 頁**：`_redirects` 會讓所有網址都回傳首頁，而且狀態是 200，像 `/abc` 這種亂打的網址也會被當成正常頁面。可以在 router 加一個 `/:pathMatch(.*)*` 路由顯示「找不到頁面」，並在那一頁加上 `<meta name="robots" content="noindex">`。
+17. **Element Plus 改成用到才載入**：`main.js` 現在用 `app.use(ElementPlus)` 加上完整的 CSS，整套元件都會打包進去，首次載入比較慢，也會影響 Google 評分的載入速度(Core Web Vitals)。可以改用 `unplugin-vue-components` 和 `unplugin-auto-import`，只打包有用到的元件。改完可以用 `npm run build` 比較打包大小，再用 Chrome 的 Lighthouse 測分數。
+18. **(進階)把首頁做成預先產生的 HTML**：現在首頁是空的 `<div id="app">`，內容要等 JavaScript 跑完才出現。Google 能處理這種情況，但其他搜尋引擎不一定。之後如果想認真經營搜尋流量，可以用 `vite-ssg` 這類工具，在打包時就把 `/` 和 `/privacy` 產生成 HTML。
+
+建議先做第 8、9、10 點(外觀)和第 13 點(meta 標籤)，改動不大，但差別最明顯。
